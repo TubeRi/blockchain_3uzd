@@ -1,0 +1,5 @@
+/run_merkle
+/run_merkle.exe
+/.venv/
+__pycache__/
+/node/evidence/

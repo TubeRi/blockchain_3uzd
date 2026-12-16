@@ -1,0 +1,26 @@
+{
+  "configurations": [
+    {
+      "name": "windows-gcc-x64",
+      "includePath": [
+        "${workspaceFolder}",
+        "${env:USERPROFILE}/libbitcoin/include",
+        "${env:LIBBITCOIN_ROOT}/include"
+      ],
+      "compilerPath": "C:/msys64/ucrt64/bin/g++.exe",
+      "cppStandard": "c++11",
+      "intelliSenseMode": "windows-gcc-x64"
+    },
+    {
+      "name": "Linux",
+      "includePath": [
+        "${workspaceFolder}",
+        "${env:HOME}/libbitcoin/include"
+      ],
+      "compilerPath": "/usr/bin/g++",
+      "cppStandard": "c++11",
+      "intelliSenseMode": "linux-gcc-x64"
+    }
+  ],
+  "version": 4
+}
