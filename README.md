@@ -21,7 +21,7 @@ Ubuntu 22.04 sistemoje reikia `build-essential`, `autoconf`, `automake`, `libtoo
 ```bash
 git clone --branch version7 https://github.com/libbitcoin/secp256k1.git
 cd secp256k1
-git checkout 710e06eaa9f6a0e2cbd7a2585212affc8935f4
+git checkout 16710e06eaa9f6a0e2cbd7a2585212affc8935f4
 ./autogen.sh
 ./configure --prefix="$HOME/libbitcoin" --enable-module-recovery --disable-shared
 make
@@ -58,6 +58,16 @@ make test
 - Bloko **100000** vektorius paimtas iš užduoties. Laukiama šaknis yra `f3e94742aca4b5ef85488dc37c06c3282295ffec960994b2c0d5ac2a25a95766`. Ją galima palyginti su [nepriklausomu bloko įrašu](https://bitref.com/api/) arba kurso mazge vykdyti `bitcoin-cli -main getblockheader $(bitcoin-cli -main getblockhash 100000)` ir palyginti `merkleroot`.
 - `make test` patikrina 1, 2, 3 ir 5 lapus, istorinę šaknį, tuščią įvestį, blogą hex, pakeistą ar sukeistą lapą ir netinkamą baitų tvarką. Regtest dalyje pasirenkamas blokas su coinbase ir mokėjimu.
 - 2-osios užduoties integracijai `merkle/main.cpp` ir `Makefile` sudaro atskirą demonstracinį modulį. Nukopijavus juos į `uzduotis-2/bitcoin-merkle/` (išlaikant `merkle/main.cpp` kelią), iš `uzduotis-2/` paleidžiama `make -C bitcoin-merkle test`. Senos mokomosios grandinės kompiliavimo komandos šiam moduliui nereikalingos. Integracijai skirta atskira žyma `a3-merkle` tame repozitorijoje.
+
+### 1 dalies rezultatas. Istorinio bloko Merkle saknis
+
+Ubuntu 22.04 (WSL) aplinkoje programa sukompiliuota su Libbitcoin System 3.8.0. `make test` pateike 11 `PASS` rezultatu. Paleidus `./run_merkle`, apskaiciuota Bitcoin bloko 100000 Merkle saknis sutapo su laukta:
+
+```text
+f3e94742aca4b5ef85488dc37c06c3282295ffec960994b2c0d5ac2a25a95766
+```
+
+[Terminalo ekrano nuotrauka](https://chatgpt.com/library?file_id=libfile_29f20345da9081918bd4b9031ad370de&account_id=personal)
 
 ## 2 dalis. Bitcoin Core regtest mazgas
 
