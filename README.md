@@ -152,4 +152,4 @@ Pateikiant pridėti savo paleidimo rezultatus, nurodyti OS, kompiliatoriaus, Pyt
 
 ## DI naudojimas
 
-Dokumentacijai bei testų atlikimui buvo naudotas chatgpt "codex".
+Dokumentacijai bei testų atlikimui buvo naudotas chatgpt "codex". Platesnis DI naudojimas buvo aprašant kodėl rodoma klaida prie bitcoin/system.hpp

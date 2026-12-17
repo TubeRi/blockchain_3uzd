@@ -75,6 +75,8 @@ try {
     Save-Evidence '03_prevouts.json' (Invoke-Rpc -rpcwallet=MIF listunspent)
 
     $txid = Invoke-Rpc -rpcwallet=MIF -named sendtoaddress "address=$recipient" amount=1 fee_rate=2
+    # Wait for the recipient wallet to process the node's mempool notification.
+    Invoke-Rpc syncwithvalidationinterfacequeue | Out-Null
     $before = Invoke-Rpc -rpcwallet=student gettransaction $txid
     Save-Evidence '04_before_wallet.json' $before
     Save-Evidence '04_before_mempool.json' (Invoke-Rpc getmempoolinfo)

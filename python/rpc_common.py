@@ -1,12 +1,12 @@
+import base64
+import json
 import os
 import sys
 from contextlib import contextmanager
 from decimal import Decimal
-from http.client import HTTPException
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from urllib.parse import quote
-
-from bitcoin.rpc import JSONRPCError, RawProxy
 
 SATOSHIS_PER_BTC = 100_000_000
 LAB_DIR = Path(os.environ.get("LAB_DIR", Path.home() / "bitcoin-regtest-a3"))
@@ -18,21 +18,37 @@ def connect(wallet=None):
         auth = cookie.read_text(encoding="ascii").strip()
     except OSError as error:
         raise ValueError(f"Cannot read {cookie}. Start the regtest node and check LAB_DIR.") from error
-    port = os.environ.get("LAB_RPC_PORT", "18443")
+    port = int(os.environ.get("LAB_RPC_PORT", "18443"))
     endpoint = "/" if wallet is None else f"/wallet/{quote(wallet, safe='')}"
-    proxy = RawProxy(service_url=f"http://{auth}@127.0.0.1:{port}{endpoint}", timeout=10)
+    proxy = (port, endpoint, base64.b64encode(auth.encode("ascii")).decode("ascii"))
     if call(proxy, "getblockchaininfo")["chain"] != "regtest":
         raise ValueError("The RPC endpoint must be on regtest.")
     return proxy
 
 
 def call(proxy, method, *args):
+    port, endpoint, credentials = proxy
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": args})
+    connection = HTTPConnection("127.0.0.1", port, timeout=10)
     try:
-        return getattr(proxy, method)(*args)
-    except JSONRPCError as error:
-        raise ValueError(f"{method}: {error.error['message']}") from error
+        connection.request("POST", endpoint, body, {
+            "Authorization": f"Basic {credentials}",
+            "Content-Type": "application/json",
+        })
+        response = connection.getresponse()
+        payload = response.read()
     except (OSError, HTTPException) as error:
         raise ValueError(f"{method}: cannot reach the node or timed out ({error})") from error
+    finally:
+        connection.close()
+
+    try:
+        reply = json.loads(payload, parse_float=Decimal)
+    except (ValueError, UnicodeError) as error:
+        raise ValueError(f"{method}: unexpected RPC response (HTTP {response.status})") from error
+    if reply.get("error"):
+        raise ValueError(f"{method}: {reply['error']['message']}")
+    return reply["result"]
 
 
 def sats(btc):
