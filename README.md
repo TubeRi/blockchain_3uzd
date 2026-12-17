@@ -40,6 +40,16 @@ Grįžus į šios užduoties katalogą, su tuo pačiu `PKG_CONFIG_PATH` paleisti
 
 ### VS Code rodo klaidą ties `<bitcoin/system.hpp>`
 
+> `#include errors detected. Please update your includePath.`
+
+Jei Ubuntu terminale `make test` praeina, šis pranešimas yra VS Code IntelliSense diagnostika. Biblioteka įdiegta Ubuntu aplinkoje, kataloge `$HOME/libbitcoin/include`. Windows C/C++ konfigūracija šio kelio automatiškai neranda.
+
+1. VS Code paspausti **Ctrl+Shift+P** ir pasirinkti **WSL: Reopen Folder in WSL**. Jei komandos nėra, įdiegti Microsoft **WSL** plėtinį.
+2. Patikrinti, ar apatiniame kairiajame kampe rodoma **WSL: Ubuntu-22.04**. Jei VS Code pasiūlo, įdiegti **C/C++** plėtinį WSL aplinkoje.
+3. Jei įspėjimas lieka, vykdyti **C/C++: Select IntelliSense Configuration** ir pasirinkti **Linux**. Projekto konfigūracijoje jau nurodyti `/usr/bin/g++` ir `$HOME/libbitcoin/include`.
+
+Paleisti `make test` VS Code WSL terminale. Jei naujame terminale biblioteka nerandama, pirma nustatyti `PKG_CONFIG_PATH` pagal diegimo skyrių.
+
 `pkg-config --modversion libbitcoin-system` paleisti tame pačiame terminale, kuriame bus kompiliuojama. Jei paketas nerandamas, reikia įdiegti biblioteką arba įtraukti katalogą, kuriame yra `libbitcoin-system.pc`, į `PKG_CONFIG_PATH`.
 
 - **Linux arba WSL.** Įdiegti biblioteką pagal ankstesnį skyrių. Jei naudojama WSL, atidaryti repozitoriją per „WSL: Reopen Folder in WSL“, pasirinkti `Linux` C/C++ konfigūraciją ir tame terminale vykdyti `make test`.
@@ -67,7 +77,11 @@ Ubuntu 22.04 (WSL) aplinkoje programa sukompiliuota su Libbitcoin System 3.8.0. 
 f3e94742aca4b5ef85488dc37c06c3282295ffec960994b2c0d5ac2a25a95766
 ```
 
-[Terminalo ekrano nuotrauka](https://chatgpt.com/library?file_id=libfile_29f20345da9081918bd4b9031ad370de&account_id=personal)
+Regtest bloke **102** programa perskaičiavo Merkle šaknį iš coinbase ir mokėjimo transakcijų ID. Rezultatas sutapo su Bitcoin Core RPC lauku `merkleroot`:
+
+```text
+59c77f357f0289679d88a4683ef316f51ba1ba320a25475fd7b8e47fe6191e47
+```
 
 ## 2 dalis. Bitcoin Core regtest mazgas
 
@@ -127,7 +141,7 @@ Programa vienu `getblock <hash> 2` atsakymu gauna transakcijas ir susumuoja jų 
 | `09_transaction.txt` | Sutampantis mokestis, abiejų transakcijų ID ir dydžiai |
 | `10_block.txt` | Sutampanti raw antraštė ir hash, kitas hash pakeitus nonce |
 
-Parengimo metu Windows aplinkoje praėjo Python 3.12.11 vienetiniai testai, o visi trys klientai patikrinti su vietiniu imitaciniu RPC serveriu. C++ algoritmo testai praėjo su laikinu OpenSSL adapteriu. PowerShell scenarijaus eiga patikrinta su imitacinėmis CLI komandomis. Pateikimui skirtos gyvos regtest išvestys ir tikras Libbitcoin kompiliavimas atliekami įdiegus abi priklausomybes.
+Gyvo paleidimo metu Windows aplinkoje su Bitcoin Core 32.1 mokėjimo patvirtinimų skaičius pasikeitė iš 0 į 1. Python 3.12.11 programos patikrino 282 sat mokestį pagal siuntėjo piniginę, legacy ir SegWit transakcijų serializaciją bei 80 baitų bloko antraštę. Apskaičiuota antraštė ir bloko hash sutapo su RPC atsakymais, o pakeitus `nonce` hash pasikeitė.
 
 Pateikiant pridėti savo paleidimo rezultatus, nurodyti OS, kompiliatoriaus, Python ir Bitcoin Core versijas bei galutinę repozitorijos žymą. Istorinio bloko šaknis ir legacy pavyzdys yra pastovios reikšmės. Regtest identifikatoriai ir išėjimų eiliškumas priklauso nuo konkretaus paleidimo.
 

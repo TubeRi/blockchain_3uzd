@@ -47,8 +47,16 @@ $env:LAB_DIR = $LabDir
 $env:LAB_RPC_PORT = '18443'
 $process = $null
 try {
-    Save-Evidence '00_versions.txt' @((Get-Date).ToUniversalTime().ToString('o'); & $bitcoind --version; & $cli --version)
+    Save-Evidence '00_versions.txt' @((Get-Date).ToUniversalTime().ToString('o'); & $bitcoind "-datadir=$LabDir" -nosettings --version; & $cli --version)
     $process = Start-Process -FilePath $bitcoind -ArgumentList "-regtest -datadir=`"$LabDir`" -rpcport=18443 -port=18444 -server -printtoconsole=0" -WindowStyle Hidden -PassThru
+    $cookie = Join-Path $LabDir 'regtest/.cookie'
+    $deadline = (Get-Date).AddSeconds(30)
+    while (-not (Test-Path -LiteralPath $cookie)) {
+        if ($process.HasExited -or (Get-Date) -ge $deadline) {
+            throw "Bitcoin Core did not create its RPC cookie. See $LabDir/regtest/debug.log."
+        }
+        Start-Sleep -Milliseconds 200
+    }
     $initial = Invoke-Rpc -rpcwait -rpcwaittimeout=30 getblockchaininfo
     Save-Evidence '01_chain.json' $initial
     Save-Evidence '01_network.json' (Invoke-Rpc getnetworkinfo)
